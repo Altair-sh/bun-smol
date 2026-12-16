@@ -12,35 +12,53 @@ A fork of [Bun](https://github.com/oven-sh/bun) built to be small: the `bun` exe
 
 A build with a local WebKit links the system's ICU (`libicu*.so`) and `libstdc++` dynamically, so the machine that runs it needs them. Check which glibc a binary needs with `objdump -T build/release-local/bun | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1`, and which glibc a machine has with `ldd --version`.
 
-## Building (Arch Linux)
+## Build (Linux)
+0. Install bun. Bun contains the build system for itself.
 
-```sh
-# Install build dependencies. Yes, bun depends on bun: it contains the build system that builds bun.
-sudo pacman -S --needed base-devel cmake git go libiconv libtool make ninja pkg-config python rustup sed unzip \
-    ruby ruby-stdlib ruby-erb llvm clang lld nasm bun
+1. Install build dependencies.
+  - Arch:
+    ```sh
+    sudo pacman -S --needed base-devel cmake git go libiconv libtool make ninja pkg-config python rustup sed unzip \
+      ruby ruby-stdlib ruby-erb llvm clang lld nasm
+    ```
+  - Debian:
+    ```sh
+    sudo apt install build-essential cmake git golang libtool make ninja-build pkg-config \
+      python3 perl rustup sed unzip xz-utils curl ca-certificates \
+      ruby clang-23 lld-23 llvm-23 nasm libicu-dev
+    ```
 
-# Install the Rust toolchain manually, because rustup's automatic install fails on this one.
-# The version is in rust-toolchain.toml.
-# Run this outside the repository, so rust-toolchain.toml doesn't trigger an automatic install.
-rustup toolchain install nightly-2026-09-15 --profile minimal --component rust-src,rustfmt,clippy,llvm-tools
+2. Install the Rust toolchain manually, because rustup's automatic install fails on this one.
+  - The version is in rust-toolchain.toml.
+  - Run this outside the repository, so rust-toolchain.toml doesn't trigger an automatic install.
+    ```sh
+    rustup toolchain install nightly-2026-09-15 --profile minimal --component rust-src,rustfmt,clippy,llvm-tools
+    ```
 
-# Clone Bun's fork of WebKit to compile it locally.
-# By default bun build:release downloads a prebuilt one, which includes staticly linked libicu and libstdc++.
-# WEBKIT_VERSION is in scripts/build/deps/webkit.ts.
-WEBKIT_VERSION=d6375c72affe0f70222cdcb45012b10f0bf3a9d5
-git clone https://github.com/oven-sh/WebKit vendor/WebKit --depth 1 -b "autobuild-$WEBKIT_VERSION"
+3. Clone Bun's fork of WebKit to compile it locally.
+   By default bun build:release downloads a prebuilt one, which includes staticly linked libicu and libstdc++.
+  - WEBKIT_VERSION is in scripts/build/deps/webkit.ts.
+    ```sh
+    WEBKIT_VERSION=d6375c72affe0f70222cdcb45012b10f0bf3a9d5
+    git clone https://github.com/oven-sh/WebKit vendor/WebKit --depth 1 -b "autobuild-$WEBKIT_VERSION"
+    ```
 
-# Build bun.
-# :local enables compilation with vendor/WebKit source instead of pre-build WebKit
-# --canary=off compiles out fmt, check and lint.
-bun run build:release:local --buildType=MinSizeRel --canary=off
-# The executable is build/release-local/bun.
+4. Build bun.
+  - `:local` enables compilation with vendor/WebKit source instead of pre-build WebKit
+  - `--canary=off` compiles out fmt, check and lint.
+  - The out file is `build/release-local/bun`
+    ```sh
+    bun run build:release:local --buildType=MinSizeRel --canary=off
+    ```
 
-# Clean up afterwards (the build cache and the Rust toolchain):
-rm -r ~/.bun/build-cache
-rustup toolchain uninstall nightly-2026-09-15
-```
+5. Clean up afterwards (the build cache and the Rust toolchain):
+    ```sh
+    rm -r ~/.bun/build-cache
+    rustup toolchain uninstall nightly-2026-09-15
+    ```
 
+---
+# ORIGINAL README.md
 ---
 
 <a id="original-readme"></a>
